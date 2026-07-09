@@ -3003,6 +3003,8 @@ static int bytes_to_fcr_rxtrig(struct uart_8250_port *up, unsigned char bytes)
 
 static int do_serial8250_get_rxtrig(struct tty_port *port)
 {
+	guard(mutex)(&port->mutex);
+
 	struct uart_state *state = container_of(port, struct uart_state, port);
 	struct uart_port *uport = state->uart_port;
 	struct uart_8250_port *up = up_to_u8250p(uport);
@@ -3035,6 +3037,8 @@ static ssize_t rx_trig_bytes_show(struct device *dev,
 
 static int do_serial8250_set_rxtrig(struct tty_port *port, unsigned char bytes)
 {
+	guard(mutex)(&port->mutex);
+
 	struct uart_state *state = container_of(port, struct uart_state, port);
 	struct uart_port *uport = state->uart_port;
 	struct uart_8250_port *up = up_to_u8250p(uport);
