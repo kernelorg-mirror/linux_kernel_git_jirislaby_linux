@@ -971,6 +971,10 @@ check_and_exit:
 		return 0;
 	}
 
+	/* closed or hung up meanwhile? */
+	if (!port->tty)
+		return -EIO;
+
 	return rs_startup(tty, state);
 }
 
@@ -1343,11 +1347,12 @@ static int rs_open(struct tty_struct *tty, struct file * filp)
 	int retval;
 
 	port->count++;
-	port->tty = tty;
 	tty->driver_data = info;
 
-	scoped_guard(mutex, &port->mutex)
+	scoped_guard(mutex, &port->mutex) {
+		port->tty = tty;
 		retval = rs_startup(tty, info);
+	}
 	if (retval)
 		return retval;
 
